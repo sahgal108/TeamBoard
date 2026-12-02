@@ -149,9 +149,13 @@ export class Activity extends Model<InferAttributes<Activity>, InferCreationAttr
 const timestamps = { createdAt: DataTypes.DATE, updatedAt: DataTypes.DATE };
 const createdOnly = { createdAt: DataTypes.DATE };
 
+// Every model sets modelName explicitly. Sequelize otherwise takes the class name, which the
+// production build minifies (Task → "s"), and uses it as the SQL alias, breaking raw SQL that
+// refers to "Task"."id".
+
 Company.init(
   { id, name: { type: DataTypes.STRING, allowNull: false }, slug: { type: DataTypes.STRING, allowNull: false, unique: true }, ...timestamps },
-  { sequelize, tableName: "Company" },
+  { sequelize, tableName: "Company", modelName: "Company" },
 );
 
 User.init(
@@ -162,20 +166,20 @@ User.init(
     passwordHash: { type: DataTypes.STRING, allowNull: false },
     ...timestamps,
   },
-  { sequelize, tableName: "User" },
+  { sequelize, tableName: "User", modelName: "User" },
 );
 
 CompanyMember.init(
   { id, companyId: fk(), userId: fk(), role: { type: enumOf(CompanyRole), allowNull: false }, ...createdOnly },
-  { sequelize, tableName: "CompanyMember", updatedAt: false },
+  { sequelize, tableName: "CompanyMember", modelName: "CompanyMember", updatedAt: false },
 );
 
 Team.init(
   { id, companyId: fk(), name: { type: DataTypes.STRING, allowNull: false }, description: { type: DataTypes.STRING, allowNull: true }, ...timestamps },
-  { sequelize, tableName: "Team" },
+  { sequelize, tableName: "Team", modelName: "Team" },
 );
 
-TeamMember.init({ id, teamId: fk(), userId: fk(), ...createdOnly }, { sequelize, tableName: "TeamMember", updatedAt: false });
+TeamMember.init({ id, teamId: fk(), userId: fk(), ...createdOnly }, { sequelize, tableName: "TeamMember", modelName: "TeamMember", updatedAt: false });
 
 Project.init(
   {
@@ -190,10 +194,10 @@ Project.init(
     taskCounter: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     ...timestamps,
   },
-  { sequelize, tableName: "Project" },
+  { sequelize, tableName: "Project", modelName: "Project" },
 );
 
-ProjectMember.init({ id, projectId: fk(), userId: fk(), ...createdOnly }, { sequelize, tableName: "ProjectMember", updatedAt: false });
+ProjectMember.init({ id, projectId: fk(), userId: fk(), ...createdOnly }, { sequelize, tableName: "ProjectMember", modelName: "ProjectMember", updatedAt: false });
 
 Task.init(
   {
@@ -211,12 +215,12 @@ Task.init(
     parentId: fk(true),
     ...timestamps,
   },
-  { sequelize, tableName: "Task" },
+  { sequelize, tableName: "Task", modelName: "Task" },
 );
 
 Comment.init(
   { id, companyId: fk(), taskId: fk(), userId: fk(), content: { type: DataTypes.TEXT, allowNull: false }, ...timestamps },
-  { sequelize, tableName: "Comment" },
+  { sequelize, tableName: "Comment", modelName: "Comment" },
 );
 
 Activity.init(
@@ -232,7 +236,7 @@ Activity.init(
     teamId: fk(true),
     ...createdOnly,
   },
-  { sequelize, tableName: "Activity", updatedAt: false },
+  { sequelize, tableName: "Activity", modelName: "Activity", updatedAt: false },
 );
 
 // ---------- Associations (aliases mirror the old relation names) ----------
