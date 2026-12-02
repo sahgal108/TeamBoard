@@ -97,7 +97,8 @@ async function main() {
     }
   });
   httpServer.listen(port, () => {
-    console.log(`[realtime] listening on :${port}, relaying ${redisUrl} project:* → rooms (origin ${allowedOrigin})`);
+    // Host only: the URL carries the Redis password, which must never reach the logs.
+    console.log(`[realtime] listening on :${port}, relaying ${new URL(redisUrl).host} project:* → rooms (origin ${allowedOrigin})`);
   });
 }
 
